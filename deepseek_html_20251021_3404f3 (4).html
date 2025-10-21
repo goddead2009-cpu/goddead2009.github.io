@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор натяжных потолков</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .calculator {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: #3498db;
+            border-radius: 2px;
+        }
+        
+        .main-container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .drawing-area {
+            flex: 1;
+        }
+        
+        .controls-panel {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 14px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+        
+        .drawing-tool {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px dashed #bdc3c7;
+        }
+        
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            background: white;
+        }
+        
+        .drawing-canvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                linear-gradient(rgba(200, 200, 200, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 200, 200, 0.2) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .drawing-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-success {
+            background: #2ecc71;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-info {
+            background: #9b59b6;
+        }
+        
+        .btn-info:hover {
+            background: #8e44ad;
+        }
+        
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+        
+        .drawing-status {
+            padding: 10px 12px;
+            background: #e8f4fc;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e8f4fc 0%, #d1e7f5 100%);
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #3498db;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .detail-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            font-size: 13px;
+        }
+        
+        .detail-value {
+            font-weight: 700;
+            font-size: 16px;
+            color: #3498db;
+            margin-top: 5px;
+        }
+        
+        .instructions {
+            background: #fff9e6;
+            border-left: 4px solid #f1c40f;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .point-counter {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            line-height: 20px;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+        
+        .scale-info {
+            margin-top: 10px;
+            padding: 8px;
+            background: #e8f6f3;
+            border-radius: 5px;
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        .dimensions-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        
+        .dimensions-table th,
+        .dimensions-table td {
+            border: 1px solid #e1e8ed;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .dimensions-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .dimensions-table input {
+            width: 80px;
+            padding: 4px;
+            text-align: center;
+        }
+        
+        .construction-steps {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .step-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            text-align: center;
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+        
+        .step-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+        
+        .step-btn.completed {
+            background: #2ecc71;
+            color: white;
+            border-color: #27ae60;
+        }
+        
+        .step-btn:disabled {
+            background: #f8f9fa;
+            color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .point-label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #2c3e50;
+            pointer-events: none;
+            border: 1px solid #3498db;
+            z-index: 10;
+        }
+        
+        .lighting-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .cornice-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .profile-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .check-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .lighting-summary {
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f6f3;
+            border-radius: 6px;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .lighting-summary h4 {
+            margin-bottom: 8px;
+            color: #27ae60;
+            font-size: 14px;
+        }
+        
+        .lighting-summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 2px solid #e1e8ed;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 13px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .controls-panel {
+                width: 100%;
+            }
+            
+            .canvas-container {
+                height: 400px;
+            }
+            
+            .construction-steps {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>Калькулятор натяжных потолков</h1>
+        
+        <div class="construction-steps">
+            <div class="step-btn active" id="step1Btn" onclick="switchStep(1)">1. Контур помещения</div>
+            <div class="step-btn" id="step2Btn" onclick="switchStep(2)" disabled>2. Освещение</div>
+            <div class="step-btn" id="step3Btn" onclick="switchStep(3)" disabled>3. Карниз</div>
+            <div class="step-btn" id="step4Btn" onclick="switchStep(4)" disabled>4. Вид профиля</div>
+            <div class="step-btn" id="step5Btn" onclick="switchStep(5)" disabled>5. Проверка</div>
+        </div>
+        
+        <div class="main-container">
+            <div class="drawing-area">
+                <div class="drawing-tool">
+                    <h3 id="stepTitle">Нарисуйте контур помещения</h3>
+                    <div class="instructions">
+                        <p id="stepInstructions"><strong>Инструкция:</strong> Кликайте на пересечения линий сетки, чтобы добавить точки контура помещения. Для завершения кликните на первую точку.</p>
+                    </div>
+                    <div class="drawing-status" id="status">
+                        <span class="point-counter">1</span> Кликните на пересечение линий сетки, чтобы добавить первую точку контура.
+                    </div>
+                    
+                    <div class="canvas-container">
+                        <canvas id="canvas" class="drawing-canvas"></canvas>
+                        <div class="grid-overlay"></div>
+                    </div>
+                    
+                    <div class="scale-info">
+                        <strong>Масштаб:</strong> 1 клетка = 0.5 метра
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls-panel">
+                <!-- Шаг 1: Контур помещения -->
+                <div id="step1Controls">
+                    <div class="drawing-controls">
+                        <button class="btn btn-secondary" id="clearBtn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            Очистить все
+                        </button>
+                        <button class="btn btn-warning" id="undoBtn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                                <path d="M3 3v5h5"></path>
+                            </svg>
+                            Отменить
+                        </button>
+                        <button class="btn btn-success" id="finishBtn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 6L9 17l-5-5"></path>
+                            </svg>
+                            Завершить контур
+                        </button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="material">Тип полотна</label>
+                        <select id="material">
+                            <option value="matte">Матовый</option>
+                            <option value="glossy">Глянцевый</option>
+                            <option value="colored">Цветной</option>
+                            <option value="satin">Сатиновый</option>
+                        </select>
+                    </div>
+
+                    <div class="dimensions-panel" id="dimensionsPanel" style="display: none;">
+                        <h4>Размеры сторон (в метрах)</h4>
+                        <table class="dimensions-table" id="dimensionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Сторона</th>
+                                    <th>Авто</th>
+                                    <th>Ручной</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dimensionsList">
+                                <!-- Здесь будут строки с размерами сторон -->
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 10px; font-size: 11px; color: #7f8c8d;">
+                            * Используйте ручной ввод для точной настройки размеров
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Шаг 2: Освещение -->
+                <div class="lighting-controls" id="step2Controls" style="display: none;">
+                    <div class="form-group">
+                        <label>Количество точечных светильников</label>
+                        <input type="number" id="spotLights" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Количество люстр</label>
+                        <input type="number" id="chandeliers" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Длина световых линий (м)</label>
+                        <input type="number" id="lightLines" min="0" value="0" step="0.1">
+                    </div>
+                    <button class="btn btn-success" onclick="switchStep(3)">Далее</button>
+                </div>
+
+                <!-- Шаг 3: Карниз -->
+                <div class="cornice-controls" id="step3Controls" style="display: none;">
+                    <div class="form-group">
+                        <label>Длина карнизов (м)</label>
+                        <input type="number" id="corniceLength" min="0" value="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Тип карниза</label>
+                        <select id="corniceType">
+                            <option value="standard">Стандартный</option>
+                            <option value="builtin">Встроенный</option>
+                            <option value="niche">Ниша под карниз</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success" onclick="switchStep(4)">Далее</button>
+                </div>
+
+                <!-- Шаг 4: Вид профиля -->
+                <div class="profile-controls" id="step4Controls" style="display: none;">
+                    <div class="form-group">
+                        <label>Тип профиля</label>
+                        <select id="profileType">
+                            <option value="pvc">ПВХ профиль</option>
+                            <option value="aluminum">Алюминиевый профиль</option>
+                            <option value="shadow">Теневой профиль</option>
+                            <option value="floating">Парящий профиль</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success" onclick="switchStep(5)">Далее</button>
+                </div>
+
+                <!-- Шаг 5: Проверка -->
+                <div class="check-controls" id="step5Controls" style="display: none;">
+                    <div class="form-group">
+                        <label for="pipeCount">Количество труб для обвода</label>
+                        <input type="number" id="pipeCount" min="0" value="0">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="decorativePlug">
+                        <label for="decorativePlug">Декоративная заглушка по периметру</label>
+                    </div>
+                    
+                    <div class="lighting-summary">
+                        <h4>Автоматически рассчитано:</h4>
+                        <div class="lighting-summary-item">
+                            <span>Количество углов:</span>
+                            <span id="autoAngleCount">0</span>
+                        </div>
+                        <div class="lighting-summary-item">
+                            <span>Доплата за углы:</span>
+                            <span id="autoAngleCost">0 руб</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" style="width: 100%; padding: 12px; font-size: 14px; margin-top: 10px;" onclick="calculate()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                        <path d="M12 2a10 10 0 0 1 10 10H12V2z"></path>
+                    </svg>
+                    Рассчитать стоимость
+                </button>
+
+                <div class="lighting-summary" id="lightingSummary" style="display: none;">
+                    <h4>Параметры помещения:</h4>
+                    <div id="lightingSummaryContent">
+                        <div class="lighting-summary-item">
+                            <span>Площадь:</span>
+                            <span id="summaryArea">0 м²</span>
+                        </div>
+                        <div class="lighting-summary-item">
+                            <span>Периметр:</span>
+                            <span id="summaryPerimeter">0 м</span>
+                        </div>
+                        <div class="lighting-summary-item">
+                            <span>Количество углов:</span>
+                            <span id="summaryAngles">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h3>Результат расчета</h3>
+            <div class="result-price" id="price">0 руб.</div>
+            
+            <div class="result-details" id="details">
+                <div class="detail-item">
+                    <div>Площадь потолка</div>
+                    <div class="detail-value" id="area-value">0 м²</div>
+                </div>
+                <div class="detail-item">
+                    <div>Периметр потолка</div>
+                    <div class="detail-value" id="perimeter-value">0 м</div>
+                </div>
+                <div class="detail-item">
+                    <div>Количество углов</div>
+                    <div class="detail-value" id="angle-count">0</div>
+                </div>
+                <div class="detail-item">
+                    <div>Стоимость потолка</div>
+                    <div class="detail-value" id="ceiling-cost">0 руб.</div>
+                </div>
+                <div class="detail-item">
+                    <div>Карнизы</div>
+                    <div class="detail-value" id="cornice-cost">0 руб.</div>
+                </div>
+                <div class="detail-item">
+                    <div>Профиль</div>
+                    <div class="detail-value" id="profile-cost">0 руб.</div>
+                </div>
+                <div class="detail-item">
+                    <div>Обвод труб</div>
+                    <div class="detail-value" id="pipe-cost">0 руб.</div>
+                </div>
+                <div class="detail-item">
+                    <div>Доплата за углы</div>
+                    <div class="detail-value" id="angle-cost">0 руб.</div>
+                </div>
+                <div class="detail-item">
+                    <div>Декоративная заглушка</div>
+                    <div class="detail-value" id="plug-cost">0 руб.</div>
+                </div>
+                <div class="detail-item">
+                    <div>Освещение</div>
+                    <div class="detail-value" id="lighting-cost">0 руб.</div>
+                </div>
+                <div class="detail-item">
+                    <div>Итоговая стоимость</div>
+                    <div class="detail-value" id="total-cost">0 руб.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === КОНФИГУРАЦИЯ ЦЕН ===
+        // Цены на материалы потолка (руб/м²)
+        const MATERIAL_PRICES = {
+            'matte': 550,       // Матовый
+            'glossy': 650,      // Глянцевый
+            'colored': 700,     // Цветной
+            'satin': 750        // Сатиновый
+        };
+
+        // Цены на освещение
+        const LIGHTING_PRICES = {
+            'spot': 350,        // Точечный светильник
+            'chandelier': 500,  // Люстра
+            'line': 2500        // Световая линия (руб/м)
+        };
+
+        // Цены на карнизы (руб/м)
+        const CORNICE_PRICES = {
+            'standard': 500,    // Стандартный
+            'builtin': 3500,    // Встроенный
+            'niche': 2000       // Ниша под карниз
+        };
+
+        // Цены на профиль (руб/м)
+        const PROFILE_PRICES = {
+            'pvc': 0,          // ПВХ профиль
+            'aluminum': 100,    // Алюминиевый профиль
+            'shadow': 1000,     // Теневой профиль
+            'floating': 1500    // Парящий профиль
+        };
+
+        // Дополнительные услуги
+        const ADDITIONAL_PRICES = {
+            'pipe': 300,        // Обвод трубы (руб/шт)
+            'angle': 150,       // Доплата за угол (руб/угол сверх 4)
+            'plug': 120         // Декоративная заглушка (руб/м)
+        };
+        // === КОНЕЦ КОНФИГУРАЦИИ ЦЕН ===
+
+        // Переменные для рисования
+        let points = [];
+        let canvas, ctx;
+        let isFinished = false;
+        let currentStep = 1;
+        let actionHistory = [];
+        const GRID_SIZE = 20;
+        const SCALE = 0.5;
+        let sideDimensions = [];
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDrawing();
+            setupEventListeners();
+            updateStepDisplay();
+        });
+
+        function initializeDrawing() {
+            canvas = document.getElementById('canvas');
+            ctx = canvas.getContext('2d');
+            
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            
+            clearCanvas();
+            drawGrid();
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(200, 200, 200, 0.3)';
+            ctx.lineWidth = 1;
+            
+            for (let x = 0; x <= canvas.width; x += GRID_SIZE) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y <= canvas.height; y += GRID_SIZE) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('clearBtn').addEventListener('click', clearDrawing);
+            document.getElementById('undoBtn').addEventListener('click', undoLastAction);
+            document.getElementById('finishBtn').addEventListener('click', finishDrawing);
+            
+            canvas.addEventListener('click', handleCanvasClick);
+            
+            window.addEventListener('resize', function() {
+                initializeDrawing();
+                if (points.length > 0) {
+                    draw();
+                }
+            });
+        }
+
+        function handleCanvasClick(event) {
+            if (currentStep === 1) {
+                addPoint(event);
+            }
+        }
+
+        function switchStep(step) {
+            if (step === 1 || (step === 2 && isFinished) || (step === 3 && currentStep >= 2) || 
+                (step === 4 && currentStep >= 3) || (step === 5 && currentStep >= 4)) {
+                currentStep = step;
+                updateStepDisplay();
+                
+                if (step === 5) {
+                    updateAutoCalculations();
+                }
+            }
+        }
+
+        function updateStepDisplay() {
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`step${i}Btn`);
+                if (i < currentStep) {
+                    btn.className = 'step-btn completed';
+                    btn.disabled = false;
+                } else if (i === currentStep) {
+                    btn.className = 'step-btn active';
+                    btn.disabled = false;
+                } else {
+                    btn.className = 'step-btn';
+                    btn.disabled = i > currentStep;
+                }
+            }
+
+            document.getElementById('step1Controls').style.display = currentStep === 1 ? 'block' : 'none';
+            document.getElementById('step2Controls').style.display = currentStep === 2 ? 'block' : 'none';
+            document.getElementById('step3Controls').style.display = currentStep === 3 ? 'block' : 'none';
+            document.getElementById('step4Controls').style.display = currentStep === 4 ? 'block' : 'none';
+            document.getElementById('step5Controls').style.display = currentStep === 5 ? 'block' : 'none';
+
+            const titles = {
+                1: 'Нарисуйте контур помещения',
+                2: 'Добавьте освещение',
+                3: 'Добавьте карнизы',
+                4: 'Выберите профиль',
+                5: 'Проверка и дополнительные элементы'
+            };
+
+            const instructions = {
+                1: '<strong>Инструкция:</strong> Кликайте на пересечения линий сетки, чтобы добавить точки контура помещения. Для завершения кликните на первую точку.',
+                2: '<strong>Инструкция:</strong> Укажите количество светильников и световых линий.',
+                3: '<strong>Инструкция:</strong> Укажите длину и тип карнизов.',
+                4: '<strong>Инструкция:</strong> Выберите тип профиля.',
+                5: '<strong>Инструкция:</strong> Проверьте все элементы и добавьте дополнительные опции.'
+            };
+
+            document.getElementById('stepTitle').textContent = titles[currentStep];
+            document.getElementById('stepInstructions').innerHTML = instructions[currentStep];
+        }
+
+        function addToHistory(action) {
+            actionHistory.push(JSON.parse(JSON.stringify(action)));
+        }
+
+        function undoLastAction() {
+            if (actionHistory.length === 0) return;
+
+            const lastAction = actionHistory.pop();
+            
+            if (lastAction.type === 'addPoint') {
+                points.pop();
+            }
+            
+            draw();
+            updateStatus('<span class="point-counter">↶</span> Последнее действие отменено.');
+        }
+
+        function snapToGrid(x, y) {
+            const snappedX = Math.round(x / GRID_SIZE) * GRID_SIZE;
+            const snappedY = Math.round(y / GRID_SIZE) * GRID_SIZE;
+            return { x: snappedX, y: snappedY };
+        }
+
+        function addPoint(event) {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            const snapped = snapToGrid(x, y);
+            
+            for (let i = 0; i < points.length; i++) {
+                const point = points[i];
+                const distance = Math.sqrt(Math.pow(snapped.x - point.x, 2) + Math.pow(snapped.y - point.y, 2));
+                if (distance < 10) {
+                    if (i === 0 && points.length >= 3) {
+                        finishDrawing();
+                        return;
+                    }
+                    return;
+                }
+            }
+            
+            points.push(snapped);
+            addToHistory({ type: 'addPoint', data: snapped });
+            draw();
+            
+            if (points.length === 1) {
+                updateStatus(`<span class="point-counter">1</span> Добавлена первая точка. Продолжайте добавлять точки по контуру помещения.`);
+            } else {
+                updateStatus(`<span class="point-counter">${points.length}</span> Точка ${points.length} добавлена. Для замыкания контура кликните на первую точку.`);
+            }
+        }
+
+        function draw() {
+            clearCanvas();
+            
+            if (points.length > 0) {
+                ctx.strokeStyle = '#3498db';
+                ctx.lineWidth = 3;
+                ctx.fillStyle = 'rgba(52, 152, 219, 0.1)';
+                
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(points[i].x, points[i].y);
+                }
+                
+                if (points.length >= 3) {
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                
+                ctx.stroke();
+                
+                ctx.fillStyle = '#3498db';
+                for (let i = 0; i < points.length; i++) {
+                    ctx.beginPath();
+                    ctx.arc(points[i].x, points[i].y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    const label = document.createElement('div');
+                    label.className = 'point-label';
+                    label.textContent = String.fromCharCode(65 + i);
+                    label.style.left = (points[i].x + 8) + 'px';
+                    label.style.top = (points[i].y - 8) + 'px';
+                    
+                    document.querySelectorAll('.point-label').forEach(el => el.remove());
+                    document.querySelector('.canvas-container').appendChild(label);
+                }
+            }
+        }
+
+        function finishDrawing() {
+            if (points.length < 3) {
+                updateStatus(`<span class="point-counter">${points.length}</span> Нужно как минимум 3 точки для создания помещения`);
+                return;
+            }
+            
+            isFinished = true;
+            currentStep = 2;
+            
+            calculateAutoDimensions();
+            createDimensionsTable();
+            
+            updateStepDisplay();
+            updateStatus(`<span class="point-counter">✓</span> Контур завершен. Теперь вы можете настроить размеры сторон в таблице.`);
+        }
+
+        function calculateAutoDimensions() {
+            sideDimensions = [];
+            
+            for (let i = 0; i < points.length; i++) {
+                const nextIndex = (i + 1) % points.length;
+                const start = points[i];
+                const end = points[nextIndex];
+                
+                const dx = end.x - start.x;
+                const dy = end.y - start.y;
+                const lengthPixels = Math.sqrt(dx * dx + dy * dy);
+                
+                const lengthMeters = (lengthPixels / GRID_SIZE) * SCALE;
+                
+                sideDimensions.push({
+                    side: `${String.fromCharCode(65 + i)}-${String.fromCharCode(65 + nextIndex)}`,
+                    auto: lengthMeters.toFixed(2),
+                    manual: null
+                });
+            }
+        }
+
+        function createDimensionsTable() {
+            const dimensionsList = document.getElementById('dimensionsList');
+            dimensionsList.innerHTML = '';
+            
+            for (let i = 0; i < sideDimensions.length; i++) {
+                const row = document.createElement('tr');
+                
+                const sideCell = document.createElement('td');
+                sideCell.textContent = sideDimensions[i].side;
+                
+                const autoCell = document.createElement('td');
+                autoCell.textContent = sideDimensions[i].auto + ' м';
+                
+                const manualCell = document.createElement('td');
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.step = '0.01';
+                input.min = '0.1';
+                input.placeholder = sideDimensions[i].auto;
+                input.dataset.sideIndex = i;
+                
+                input.addEventListener('change', function() {
+                    const sideIndex = parseInt(this.dataset.sideIndex);
+                    const value = parseFloat(this.value);
+                    
+                    if (value > 0) {
+                        sideDimensions[sideIndex].manual = value;
+                    } else {
+                        sideDimensions[sideIndex].manual = null;
+                        this.value = '';
+                    }
+                    updateSummary();
+                });
+                
+                manualCell.appendChild(input);
+                
+                row.appendChild(sideCell);
+                row.appendChild(autoCell);
+                row.appendChild(manualCell);
+                dimensionsList.appendChild(row);
+            }
+            
+            document.getElementById('dimensionsPanel').style.display = 'block';
+            document.getElementById('lightingSummary').style.display = 'block';
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const area = calculateArea();
+            const perimeter = calculatePerimeter();
+            const angleCount = calculateAngleCount();
+            
+            document.getElementById('summaryArea').textContent = area.toFixed(2) + ' м²';
+            document.getElementById('summaryPerimeter').textContent = perimeter.toFixed(2) + ' м';
+            document.getElementById('summaryAngles').textContent = angleCount;
+        }
+
+        function calculateArea() {
+            let area = 0;
+            const n = points.length;
+            
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                area += points[i].x * points[j].y;
+                area -= points[j].x * points[i].y;
+            }
+            
+            area = Math.abs(area) / 2;
+            
+            const pixelsPerMeter = GRID_SIZE / SCALE;
+            const areaM2 = area / (pixelsPerMeter * pixelsPerMeter);
+            
+            return areaM2;
+        }
+
+        function calculatePerimeter() {
+            let perimeter = 0;
+            
+            for (let i = 0; i < sideDimensions.length; i++) {
+                const length = sideDimensions[i].manual || parseFloat(sideDimensions[i].auto);
+                perimeter += length;
+            }
+            
+            return perimeter;
+        }
+
+        function calculateAngleCount() {
+            return points.length;
+        }
+
+        function calculateAngleCost() {
+            const angleCount = calculateAngleCount();
+            if (angleCount <= 4) {
+                return 0;
+            } else {
+                return (angleCount - 4) * ADDITIONAL_PRICES.angle;
+            }
+        }
+
+        function updateAutoCalculations() {
+            const angleCount = calculateAngleCount();
+            const angleCost = calculateAngleCost();
+            
+            document.getElementById('autoAngleCount').textContent = angleCount;
+            document.getElementById('autoAngleCost').textContent = angleCost + ' руб';
+        }
+
+        function clearDrawing() {
+            points = [];
+            actionHistory = [];
+            sideDimensions = [];
+            isFinished = false;
+            currentStep = 1;
+            document.getElementById('dimensionsPanel').style.display = 'none';
+            document.getElementById('lightingSummary').style.display = 'none';
+            clearCanvas();
+            updateStepDisplay();
+            updateStatus(`<span class="point-counter">1</span> Кликните на пересечение линий сетки, чтобы добавить первую точку контура.`);
+        }
+
+        function updateStatus(message) {
+            document.getElementById('status').innerHTML = message;
+        }
+
+        function calculate() {
+            if (points.length < 3) {
+                alert('Пожалуйста, сначала создайте контур помещения');
+                return;
+            }
+            
+            const area = calculateArea();
+            const perimeter = calculatePerimeter();
+            const angleCount = calculateAngleCount();
+            const angleCost = calculateAngleCost();
+            
+            // Получаем значения из формы
+            const materialType = document.getElementById('material').value;
+            const spotLights = parseInt(document.getElementById('spotLights').value) || 0;
+            const chandeliers = parseInt(document.getElementById('chandeliers').value) || 0;
+            const lightLines = parseFloat(document.getElementById('lightLines').value) || 0;
+            const corniceLength = parseFloat(document.getElementById('corniceLength').value) || 0;
+            const corniceType = document.getElementById('corniceType').value;
+            const profileType = document.getElementById('profileType').value;
+            const pipeCount = parseInt(document.getElementById('pipeCount').value) || 0;
+            const decorativePlug = document.getElementById('decorativePlug').checked;
+            
+            // Расчет стоимости с использованием конфигурационных цен
+            const ceilingCost = area * MATERIAL_PRICES[materialType];
+            const lightingCost = spotLights * LIGHTING_PRICES.spot + 
+                               chandeliers * LIGHTING_PRICES.chandelier + 
+                               lightLines * LIGHTING_PRICES.line;
+            const corniceCost = corniceLength * CORNICE_PRICES[corniceType];
+            const profileCost = perimeter * PROFILE_PRICES[profileType];
+            const pipeCost = pipeCount * ADDITIONAL_PRICES.pipe;
+            const plugCost = decorativePlug ? perimeter * ADDITIONAL_PRICES.plug : 0;
+            
+            const totalCost = ceilingCost + lightingCost + corniceCost + profileCost + pipeCost + angleCost + plugCost;
+            
+            // Показываем результат
+            document.getElementById('area-value').textContent = area.toFixed(2) + ' м²';
+            document.getElementById('perimeter-value').textContent = perimeter.toFixed(2) + ' м';
+            document.getElementById('angle-count').textContent = angleCount;
+            document.getElementById('ceiling-cost').textContent = Math.round(ceilingCost) + ' руб.';
+            document.getElementById('lighting-cost').textContent = Math.round(lightingCost) + ' руб.';
+            document.getElementById('cornice-cost').textContent = Math.round(corniceCost) + ' руб.';
+            document.getElementById('profile-cost').textContent = Math.round(profileCost) + ' руб.';
+            document.getElementById('pipe-cost').textContent = pipeCost + ' руб.';
+            document.getElementById('angle-cost').textContent = angleCost + ' руб.';
+            document.getElementById('plug-cost').textContent = Math.round(plugCost) + ' руб.';
+            document.getElementById('total-cost').textContent = Math.round(totalCost) + ' руб.';
+            document.getElementById('price').textContent = Math.round(totalCost) + ' руб.';
+            
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
